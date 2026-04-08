@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ricky's Family Legacy</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100vh;background:#04060c;color:#fff;font-family:'DM Sans',sans-serif;overflow-x:hidden}
+#starfield{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none}
+#dedication{position:relative;z-index:2;text-align:center;padding:48px 24px 16px;animation:fadeDown 1.4s ease forwards}
+.from-tag{font-size:11px;font-weight:500;letter-spacing:.22em;text-transform:uppercase;color:rgba(255,255,255,.28);margin-bottom:14px}
+.ded-h1{font-family:'Playfair Display',serif;font-size:clamp(24px,5.5vw,48px);font-weight:900;color:#fff;line-height:1.12;margin-bottom:5px}
+.ded-h1 .ricky{background:linear-gradient(100deg,#e8a020 0%,#ff4820 38%,#4a9eff 72%,#20c870 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.ded-sub{font-size:13px;color:rgba(255,255,255,.3);letter-spacing:.03em;margin-top:10px;line-height:1.65}
+.grammy-sig{font-family:'Playfair Display',serif;font-style:italic;font-size:15px;color:rgba(255,255,255,.42);margin-top:16px}
+.grammy-sig strong{color:#e8a020;font-style:normal}
+.scroll-hint{position:relative;z-index:2;text-align:center;font-size:10px;letter-spacing:.14em;color:rgba(255,255,255,.18);margin-top:6px}
+#tl-wrap{position:relative;z-index:2;overflow-x:auto;padding:18px 18px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#tl-wrap::-webkit-scrollbar{display:none}
+#tl{display:flex;min-width:920px;position:relative;padding-bottom:4px}
+.tl-line{position:absolute;top:22px;left:0;right:0;height:1px;background:rgba(255,255,255,.08)}
+.node{flex:1;display:flex;flex-direction:column;align-items:center;cursor:pointer;z-index:1;padding:0 3px}
+.dot{width:22px;height:22px;border-radius:50%;margin-bottom:9px;flex-shrink:0;transition:transform .25s,box-shadow .25s;position:relative}
+.dot-ring{position:absolute;inset:-5px;border-radius:50%;border:1.5px solid transparent;opacity:0;transition:opacity .25s}
+.node.on .dot{transform:scale(1.62)}
+.node.on .dot-ring{opacity:.4}
+.nlabel{font-size:9px;color:rgba(255,255,255,.3);text-align:center;line-height:1.4;max-width:74px;transition:color .2s}
+.node.on .nlabel{color:#fff}
+.nyear{font-size:7.5px;color:rgba(255,255,255,.15);text-align:center;margin-top:3px}
+#card{position:relative;z-index:2;margin:10px 16px 10px;border-radius:16px;padding:22px 24px;border:.5px solid rgba(255,255,255,.09);min-height:280px;transition:background .4s,border-color .4s}
+#c-era{font-size:9px;font-weight:500;letter-spacing:.18em;text-transform:uppercase;margin-bottom:6px}
+#c-name{font-family:'Playfair Display',serif;font-size:clamp(20px,3.8vw,30px);font-weight:700;color:#fff;margin-bottom:4px;line-height:1.15}
+#c-role{font-size:12px;color:rgba(255,255,255,.35);margin-bottom:14px;font-weight:300;letter-spacing:.02em}
+#c-story{font-size:13.5px;line-height:1.85;color:rgba(255,255,255,.82);font-weight:300}
+#c-pills{margin-top:14px;display:flex;flex-wrap:wrap;gap:6px}
+.pill{font-size:10px;padding:4px 12px;border-radius:20px;font-weight:500;letter-spacing:.02em}
+#c-extra{font-size:11px;color:rgba(255,255,255,.24);margin-top:10px;font-style:italic;line-height:1.65;border-top:.5px solid rgba(255,255,255,.06);padding-top:10px;display:none}
+#ricky-note{position:relative;z-index:2;margin:0 16px 16px;background:rgba(255,255,255,.03);border-radius:14px;border:.5px solid rgba(255,255,255,.07);padding:16px 20px;display:flex;align-items:center;gap:14px}
+#ricky-icon{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#e8a020,#ff4820);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:#fff}
+#ricky-text{font-size:13px;color:rgba(255,255,255,.56);line-height:1.75}
+#ricky-text strong{color:#fff;font-weight:500}
+#ricky-text em{color:#e8a020;font-style:normal}
+#pg-footer{position:relative;z-index:2;text-align:center;padding:8px 20px 42px;font-size:10px;color:rgba(255,255,255,.11);letter-spacing:.1em;text-transform:uppercase}
+.shooting-star{position:fixed;width:2px;height:2px;border-radius:50%;background:#fff;pointer-events:none;z-index:1}
+@keyframes fadeDown{from{opacity:0;transform:translateY(-18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes cardIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+<canvas id="starfield"></canvas>
+
+<div id="dedication">
+  <div class="from-tag">A gift from Grammy Stacey &nbsp;·&nbsp; Made just for you, Ricky</div>
+  <div class="ded-h1">Hey <span class="ricky">Ricky</span>,</div>
+  <div class="ded-h1">This is where you come from.</div>
+  <p class="ded-sub">250 years of your family — soldiers, scientists, survivors, inventors &amp; heroes.<br>Tap each ancestor below and discover your story.</p>
+  <p class="grammy-sig">You come from <strong>extraordinary people</strong>, Ricky.<br>Every single one of them. I love you.</p>
+</div>
+
+<p class="scroll-hint">← swipe the timeline →</p>
+
+<div id="tl-wrap"><div id="tl"><div class="tl-line"></div></div></div>
+
+<div id="card">
+  <div id="c-era"></div>
+  <div id="c-name"></div>
+  <div id="c-role"></div>
+  <div id="c-story"></div>
+  <div id="c-pills"></div>
+  <div id="c-extra"></div>
+</div>
+
+<div id="ricky-note">
+  <div id="ricky-icon">R</div>
+  <div id="ricky-text">
+    <strong>You carry all of this, Ricky.</strong><br>
+    A Revolutionary War soldier. A frontier survivor. The family that <em>invented camping in America's national parks</em>. A famous astronomer on Wikipedia. A WWII pilot who survived a Nazi POW camp and rose to Colonel. A Korean War veteran. A master craftsman. <em>This is your bloodline</em> — and you are just getting started.
+  </div>
+</div>
+
+<div id="pg-footer">Wylie &nbsp;·&nbsp; Nichols &nbsp;·&nbsp; Patterson &nbsp;·&nbsp; With all my love, Grammy Stacey</div>
+
+<script>
+const people = [
+  {
+    name:'Samuel Wylie',
+    role:'Revolutionary War soldier',
+    year:'1770s',
+    era:'Revolutionary Era',
+    color:'#c8880a',
+    story:'Samuel Wylie fought in the American Revolutionary War — helping create the United States of America from nothing. He went into battle carrying a bad foot and kept fighting anyway. That stubborn, unbreakable courage didn\'t disappear when the war ended. It was quietly handed down through every Wylie generation that followed. Ricky, when you face something hard and refuse to quit — you are doing exactly what Samuel did more than 250 years ago.',
+    pills:[{t:'Revolutionary War · 1770s',bg:'rgba(200,136,10,0.2)',c:'#f0b840'},{t:'Your ancestor · 8+ generations back',bg:'rgba(200,136,10,0.2)',c:'#f0b840'}],
+    bg:'rgba(200,136,10,0.07)',extra:''
+  },
+  {
+    name:'A Wylie Aunt',
+    role:'Captured by Pontiac\'s forces · One of only ~88 returned',
+    year:'1760s',
+    era:'Colonial Frontier',
+    color:'#9030d0',
+    story:'During the violent frontier conflicts of the 1760s, a Wylie aunt was taken captive by Pontiac\'s forces — one of the most terrifying things that could happen to a colonial settler. She was one of roughly 88 prisoners ever returned. Most captives never came home. She did. Her survival was not luck — it was the same iron Wylie stubbornness that runs through your whole family tree, Ricky. She found a way back.',
+    pills:[{t:"Pontiac's War · 1760s",bg:'rgba(144,48,208,0.2)',c:'#c880ff'},{t:'One of only ~88 returned',bg:'rgba(144,48,208,0.2)',c:'#c880ff'}],
+    bg:'rgba(144,48,208,0.07)',extra:''
+  },
+  {
+    name:'William Wallace Wylie',
+    role:'Founded the Wylie Camping Company · Yellowstone National Park · 1883',
+    year:'1883–1920s',
+    era:'The Inventor of National Park Camping',
+    color:'#20c870',
+    story:'Ricky — your family literally invented camping in America\'s national parks. William Wallace Wylie visited Yellowstone in 1880, fell completely in love with it, published a guidebook, and then in 1883 built the very first permanent tent camps in Yellowstone. He created the "Wylie Way" — heated tents with real beds, hot meals, campfires and guided tours of the geysers. His concept became the model copied by every national park across America. The Lake Lodge that still stands in Yellowstone today began as a Wylie Camp. There is a published book about your family called "Yellowstone Summers: Touring with the Wylie Camping Company." Millions of people camp in national parks today because of what your family started.',
+    pills:[{t:'Founded 1883 · Yellowstone',bg:'rgba(32,200,112,0.2)',c:'#60e8a0'},{t:'Invented permanent national park camping',bg:'rgba(32,200,112,0.2)',c:'#60e8a0'},{t:'Yellowstone · Zion · Grand Canyon',bg:'rgba(32,200,112,0.2)',c:'#60e8a0'},{t:'Published book about your family',bg:'rgba(32,200,112,0.2)',c:'#60e8a0'}],
+    bg:'rgba(32,200,112,0.08)',
+    extra:'Book: "Yellowstone Summers: Touring with the Wylie Camping Company" — a real published history of your family. Lake Lodge in Yellowstone, which millions visit today, started as a Wylie Camp. Clinton Wylie (W.W.\'s son) was born in Bozeman, MT. Elizabeth Wylie McKee (his daughter) ran the Grand Canyon North Rim camp.'
+  },
+  {
+    name:'Charles Clayton Wylie',
+    role:'Astronomer · Professor · Author — University of Iowa',
+    year:'1886–1976',
+    era:'The Scientist',
+    color:'#3a8fff',
+    story:'C.C. Wylie was the very first person EVER to earn a PhD from the University of Illinois\' astronomy department. He worked at the US Naval Observatory, then joined the University of Iowa in 1925 and stayed for life — studying meteors and meteorites, which are actual rocks from space that fall to Earth. He wrote books, published in Scientific American, and wrote letters with the greatest astronomers of the 20th century. His papers are permanently kept at the University of Iowa Libraries. He has his own Wikipedia page. Ricky — you have a genuinely famous scientist in your family tree. A real one.',
+    pills:[{t:'First-ever PhD · U of Illinois Astronomy',bg:'rgba(58,143,255,0.2)',c:'#80c0ff'},{t:'US Naval Observatory',bg:'rgba(58,143,255,0.2)',c:'#80c0ff'},{t:'Published in Scientific American',bg:'rgba(58,143,255,0.2)',c:'#80c0ff'},{t:'Wikipedia notable',bg:'rgba(58,143,255,0.2)',c:'#80c0ff'}],
+    bg:'rgba(10,30,90,0.35)',
+    extra:'After one meteor sighting in 1952, C.C. Wylie received over 700 letters from eyewitnesses across 7 states — and chased the meteorite by helicopter across South Dakota. His papers are archived at the University of Iowa Libraries to this day.'
+  },
+  {
+    name:'Colonel Edward H. Patterson',
+    role:'USAAF Pilot · Prisoner of War · Retired Full Colonel',
+    year:'1944–1945+',
+    era:'World War II Hero',
+    color:'#ff4820',
+    story:'On June 21, 1944, First Lieutenant Edward H. Patterson — flying for the United States Army Air Forces — was shot down over Europe and captured by German forces. He spent nearly a year as a Prisoner of War in Germany, enduring captivity until liberation at the end of the war in May 1945. His Army serial number: 0-684407. His decoration: the Prisoner of War Medal. But here is what makes his story truly extraordinary, Ricky — after surviving all of that, Uncle Ed did not stop. He kept serving his country. He kept rising in the ranks. He climbed all the way to full Colonel. From a Nazi POW camp to Colonel\'s eagles on his collar. That is one of the greatest comeback stories you will ever hear — and it belongs to YOUR family.',
+    pills:[{t:'Shot down · June 21, 1944',bg:'rgba(255,72,32,0.2)',c:'#ff9070'},{t:'POW · Germany · 1944–45',bg:'rgba(255,72,32,0.2)',c:'#ff9070'},{t:'Rose to full Colonel · USAF',bg:'rgba(255,72,32,0.2)',c:'#ff9070'},{t:'Prisoner of War Medal',bg:'rgba(255,72,32,0.2)',c:'#ff9070'}],
+    bg:'rgba(255,72,32,0.08)',
+    extra:'Official record: NARA · Records of World War II Prisoners of War · ASN: 0-684407 · United States Army Air Forces · Your great-great uncle Ed Patterson.'
+  },
+  {
+    name:'James Leo Nichols',
+    role:'Korean War veteran · Your grandfather',
+    year:'1950s',
+    era:'Korean War',
+    color:'#10b8d8',
+    story:'Your grandfather James Leo Nichols served in the Korean War — sometimes called the Forgotten War, though there was nothing forgotten about the courage it demanded. Korea meant brutal cold, fierce combat, and a conflict the world moved past too fast. James answered the call, served his country, and came home. Every comfortable day you have, Ricky — every opportunity in front of you — was made possible by sacrifices made by men exactly like your grandfather. He did it so you could be here.',
+    pills:[{t:'Korean War veteran · 1950s',bg:'rgba(16,184,216,0.2)',c:'#60d8f0'},{t:'Your grandfather',bg:'rgba(16,184,216,0.2)',c:'#60d8f0'}],
+    bg:'rgba(16,184,216,0.06)',extra:''
+  },
+  {
+    name:'Your Grandfather',
+    role:'Master plumber & craftsman · Ductwork specialist',
+    year:'Mid–Late 1900s',
+    era:'The Craftsman',
+    color:'#f0c010',
+    story:'Your grandfather was a master plumber and craftsman who specialized in ductwork — the invisible system of pipes and channels that keeps every building breathing, warm in winter and cool in summer. That kind of mastery does not come from a book. It comes from thousands of hours of patient, precise, deeply skilled work. He could look at a building and know exactly how to move air and water through it perfectly. That is a kind of intelligence most people never develop. Brilliant in the most real, hands-on way a person can be. His work is still quietly running today inside walls of buildings you will never even know about.',
+    pills:[{t:'Master plumber',bg:'rgba(240,192,16,0.2)',c:'#ffe060'},{t:'Ductwork specialist',bg:'rgba(240,192,16,0.2)',c:'#ffe060'},{t:'Master craftsman',bg:'rgba(240,192,16,0.2)',c:'#ffe060'}],
+    bg:'rgba(240,192,16,0.05)',extra:''
+  }
+];
+
+const tl=document.getElementById('tl');
+let nodes=[];
+people.forEach((p,i)=>{
+  const node=document.createElement('div');
+  node.className='node';
+  const parts=p.name.split(' ');
+  const first=parts[0];
+  const last=parts[parts.length-1];
+  node.innerHTML=`<div class="dot" style="background:${p.color}"><div class="dot-ring" style="border-color:${p.color}"></div></div><div class="nlabel">${first}<br><span style="opacity:.48">${last}</span></div><div class="nyear">${p.year}</div>`;
+  node.addEventListener('click',()=>showCard(p,node));
+  tl.appendChild(node);
+  nodes.push(node);
+});
+
+function showCard(p,node){
+  nodes.forEach(n=>n.classList.remove('on'));
+  node.classList.add('on');
+  const card=document.getElementById('card');
+  card.style.background=p.bg;
+  card.style.borderColor=p.color+'28';
+  card.style.animation='none';
+  void card.offsetHeight;
+  card.style.animation='cardIn 0.35s ease';
+  document.getElementById('c-era').style.color=p.color;
+  document.getElementById('c-era').textContent=p.era;
+  document.getElementById('c-name').textContent=p.name;
+  document.getElementById('c-role').textContent=p.role;
+  document.getElementById('c-story').textContent=p.story;
+  const pe=document.getElementById('c-pills');
+  pe.innerHTML='';
+  p.pills.forEach(pl=>{
+    const s=document.createElement('span');
+    s.className='pill';
+    s.textContent=pl.t;
+    s.style.background=pl.bg;
+    s.style.color=pl.c;
+    pe.appendChild(s);
+  });
+  const ex=document.getElementById('c-extra');
+  ex.textContent=p.extra||'';
+  ex.style.display=p.extra?'block':'none';
+}
+
+showCard(people[4],nodes[4]);
+
+const canvas=document.getElementById('starfield');
+const ctx=canvas.getContext('2d');
+let stars=[],t=0;
+
+function resize(){
+  canvas.width=window.innerWidth;
+  canvas.height=window.innerHeight;
+  stars=[];
+  for(let i=0;i<300;i++){
+    stars.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height,r:Math.random()*1.3+0.12,a:Math.random()*.55+.1,spd:Math.random()*.003+.0008,ph:Math.random()*Math.PI*2});
+  }
+}
+
+function drawStars(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  t+=0.016;
+  stars.forEach(s=>{
+    const alpha=s.a*(0.5+0.5*Math.sin(t*s.spd*60+s.ph));
+    ctx.beginPath();
+    ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+    ctx.fillStyle=`rgba(255,255,255,${alpha})`;
+    ctx.fill();
+  });
+  requestAnimationFrame(drawStars);
+}
+
+function shootingStar(){
+  const el=document.createElement('div');
+  el.className='shooting-star';
+  const sx=Math.random()*window.innerWidth*.7;
+  const sy=Math.random()*window.innerHeight*.4;
+  el.style.left=sx+'px';
+  el.style.top=sy+'px';
+  const trail=90+Math.random()*130;
+  el.style.boxShadow=`0 0 4px 1px rgba(255,255,255,.85),-${trail}px -${trail*.28}px 0 -1px rgba(255,255,255,.22)`;
+  document.body.appendChild(el);
+  const dur=550+Math.random()*450;
+  const dist=280+Math.random()*220;
+  const ang=(28+Math.random()*18)*Math.PI/180;
+  el.animate([{transform:'translate(0,0)',opacity:1},{transform:`translate(${Math.cos(ang)*dist}px,${Math.sin(ang)*dist}px)`,opacity:0}],{duration:dur,easing:'ease-out',fill:'forwards'}).onfinish=()=>el.remove();
+}
+
+window.addEventListener('resize',resize);
+resize();
+drawStars();
+setTimeout(shootingStar,1000);
+setInterval(shootingStar,4200);
+</script>
+</body>
+</html>
